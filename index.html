@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>تنبيه أمني</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+            direction: rtl;
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* ==== Canvas Background ==== */
+        #binary-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            display: block;
+            pointer-events: none;
+        }
+
+        .card {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            padding: 30px 22px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            transition: opacity 1.2s ease-in-out, transform 1.2s ease-in-out;
+        }
+
+        .big {
+            font-size: 28px;
+            font-weight: 700;
+            color: #00ff95;
+            text-shadow: 0 0 8px #00ff95;
+            margin-bottom: 10px;
+        }
+
+        .small {
+            font-size: 15px;
+            opacity: 0.9;
+            margin-bottom: 18px;
+        }
+
+        .hacker {
+            font-family: monospace;
+            font-size: 18px;
+            color: #ff4d4f;
+            height: 34px;
+            overflow: hidden;
+            text-shadow: 0 0 5px #ff1a1a;
+        }
+
+        .reveal {
+            display: none;
+            margin-top: 16px;
+            animation: fadeIn 1.2s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #00ff95;
+            color: #0b1220;
+            text-decoration: none;
+            font-weight: 700;
+            margin-top: 12px;
+            transition: all .3s;
+        }
+
+        .btn:hover {
+            background: #fff;
+            transform: scale(1.05);
+        }
+
+        @keyframes hackerBlink {
+            50% {
+                text-shadow: 0 0 10px #ff4d4f;
+            }
+        }
+
+        .hacker.active {
+            animation: hackerBlink 0.6s infinite;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background Canvas -->
+    <canvas id="binary-bg"></canvas>
+
+    <div class="card" id="mainCard">
+        <div class="big">🚨 تنبيه أمني 🚨</div>
+        <div class="small">تم اكتشاف نشاط غير مصرح به على جهازك. الرجاء الانتظار...</div>
+        <div class="hacker" id="hacker"></div>
+
+        <div class="reveal" id="reveal">
+            <div style="font-size:18px;margin-bottom:6px"> 😄 بهزر معاك يستا مالك في اي</div>
+            <div style="font-size:13px;opacity:0.9">متضغطش علي الزرار علشان مهكركش بجد🙏</div>
+            <a class="btn"
+                href="https://drive.google.com/file/d/1TEA15yB1NnnMhAyt3Uj2v0pq85NZCWkk/view?usp=sharing">إضغط
+                متخافش</a>
+        </div>
+    </div>
+
+    <!-- ===== Matrix Background Script ===== -->
+    <script>
+        (function () {
+            const canvas = document.getElementById('binary-bg');
+            const ctx = canvas.getContext('2d');
+
+            const config = {
+                fontSize: 16,
+                color: '#00ff4c',
+                fade: 0.08,
+                fps: 60,
+                chars: "01"
+            };
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.onresize = resize;
+
+            const cols = Math.floor(canvas.width / config.fontSize);
+            const drops = Array(cols).fill(0);
+
+            ctx.font = config.fontSize + "px monospace";
+
+            function draw() {
+                ctx.fillStyle = `rgba(0,0,0,${config.fade})`;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = config.color;
+
+                for (let i = 0; i < cols; i++) {
+                    const char = config.chars[Math.floor(Math.random() * config.chars.length)];
+                    ctx.fillText(char, i * config.fontSize, drops[i] * config.fontSize);
+
+                    if (drops[i] * config.fontSize > canvas.height && Math.random() > 0.975)
+                        drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+
+            setInterval(draw, 1000 / config.fps);
+        })();
+    </script>
+
+    <!-- ===== Your Existing Hacking Typing Script ===== -->
+    <script>
+        const DESIRED_TOTAL_MS = 10000;
+        const lines = [
+            "فحص النظام ... 10%",
+            "فحص النظام ... 34%",
+            "تجاوز الحماية ... 62%",
+            "وصول محدود تم ... 89%",
+            " تم اختراق الجهاز"
+        ];
+
+        const initialDelay = 800, perCharDelay = 60, gapBetweenLines = 700, revealBaseDelay = 1000;
+        const totalChars = lines.reduce((s, t) => s + t.length, 0);
+        const currentTypingTime = totalChars * perCharDelay;
+        const currentGapsTime = (lines.length - 1) * gapBetweenLines;
+        const extraDelayAfterFinish = Math.max(0, DESIRED_TOTAL_MS - (initialDelay + currentTypingTime + currentGapsTime + revealBaseDelay));
+
+        const el = document.getElementById('hacker');
+        const reveal = document.getElementById('reveal');
+        const card = document.getElementById('mainCard');
+        let i = 0, j = 0;
+
+        function typeStep() {
+            if (i >= lines.length) {
+                setTimeout(() => {
+                    card.style.transform = "scale(0.9)";
+                    card.style.opacity = 0;
+                    setTimeout(() => {
+                        card.style.background = "rgba(0,0,0,0.6)";
+                        reveal.style.display = 'block';
+                        card.style.opacity = 1;
+                        card.style.transform = "scale(1)";
+                    }, 1200);
+                }, revealBaseDelay + extraDelayAfterFinish);
+                return;
+            }
+            el.classList.add('active');
+            const current = lines[i].slice(0, j + 1);
+            el.textContent = current;
+            j++;
+            if (j >= lines[i].length) {
+                i++; j = 0;
+                setTimeout(typeStep, gapBetweenLines);
+            } else {
+                setTimeout(typeStep, perCharDelay);
+            }
+        }
+        setTimeout(typeStep, initialDelay);
+    </script>
+
+</body>
+
+</html>
